@@ -249,7 +249,10 @@ test("client 产物把按钮挂到 sidebar.footer.action，且只依赖 react", 
   const artifact = readFileSync(new URL("../lib/client.js", import.meta.url), "utf8");
   assert.match(artifact, /name: "sidebar\.footer\.action", id: "ws-quick", locale: WSQ_NS/u);
   assert.match(artifact, /fetch\("\/ws-quick\/new"/u);
-  assert.match(artifact, /body: JSON\.stringify\(currentWorkspaceHint\(ctx\)\)/u);
+  assert.match(artifact, /body: JSON\.stringify\(hint\)/u);
+  // 宿主还没重载到这一版时（/ws-quick/new 404），客户端用 DSH 自己的 RPC 兜底
+  assert.match(artifact, /ui\.createDirectory\(base, name\)/u);
+  assert.match(artifact, /workspacesSvc\.create\(\{ path \}\)/u);
   const deps = [...artifact.matchAll(/\brequire\("([^"]+)"\)/gu)].map((m) => m[1]);
   assert.deepEqual([...new Set(deps)], ["react"]);
 });

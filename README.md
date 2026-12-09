@@ -104,13 +104,17 @@ my-project   ~/code/my-project · 3 个 Fork
 
 ### 附带：一键新建工作区
 
-原来的 `dsh-ws-quick` 已经并进来，装这一个插件就有。官方「添加工作区」要走目录选择器逐层点；这里点一下侧栏底部的「＋ 新建工作区」就行：
+原来的 `dsh-ws-quick` 已经并进来，装这一个插件就有。官方「添加工作区」要走目录选择器逐层点；这里点一下侧栏底部的「＋ 新建并列工作区」就行：
 
 ```
 点击 → 在当前工作区旁边建 u-MMDD-N → 注册为工作区 → 切过去
 ```
 
 「当前工作区」是你正在看的会话所在的工作区。新目录和它放在同一个上级目录里，比如当前是 `~/code/my-project`，新建的就是 `~/code/u-1121-1`。连续点也只是并排多几个，不会一层层往下嵌。没有打开会话时用列表里最新的工作区；一个工作区都没有时用 `dsh web` 的启动目录。目录名刻意无含义，标题之后随时可改。
+
+按钮文案刻意不叫「新建工作区 / 添加工作区 / 打开工作区」：`@wenbin_wb/dsh-bridge` 在**非 `127.0.0.1` 访问**时会在 document 上装一个捕获期的 click 监听，按按钮文案把这类按钮整个拦掉（`stopImmediatePropagation`），改弹它自己的「远程目录选择器」——表现就是点自家按钮却让你手输路径。换个叫法就绕开了。
+
+按钮优先走宿主路由 `POST /ws-quick/new`。如果宿主还是旧版本（改了 `lib/*.js` 但没重启 `dsh web`——profile 只热重载配置、不重载模块代码），这个路由会 404，此时按钮自动退回 DSH 自己的 RPC：`uiWorkspace.createDirectory` 建目录 + `workspaces.create` 注册 + `connectWorkspace` 切过去，效果一样、不用重启。`/ws` 命令是宿主侧的，仍然要重启后才可用。
 
 也可以用命令：
 
@@ -194,7 +198,7 @@ lib/
   library.js   保存 / 启动 / 改名 / 自动起名 / 删除
   store.js     切点计算、上下文还原、摘要提取、快照读写（不依赖 DSH，可单测）
   ws-quick.js  工作区快速新建：/ws 命令和 POST /ws-quick/new（作为子插件挂载）
-  client.js    Web 端：「存为 Fork」按钮、「Fork 库」标签页、侧栏「新建工作区」按钮
+  client.js    Web 端：「存为 Fork」按钮、「Fork 库」标签页、侧栏「新建并列工作区」按钮
 test/
   library.test.js
   ws-quick.test.js
